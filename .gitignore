@@ -3,7 +3,4 @@
 .venv312/
 .venv312_new/
 __pycache__/
-datasets/
-runs/
-coco_dataset/
 *.pyc
