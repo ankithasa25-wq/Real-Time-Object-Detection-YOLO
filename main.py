@@ -3,20 +3,32 @@ import cv2
 import time
 from ultralytics import YOLO
 
-# Load pretrained YOLO model
-model = YOLO("yolo11n.pt")
+# Load YOLO-World model
+model = YOLO("yolov8s-worldv2.pt")
 
-# Selected object classes
-selected_classes = [0, 39, 56, 67, 73]
+# Objects to detect
+selected_classes = [
+    "person",
+    "book",
+    "bottle",
+    "chair",
+    "laptop",
+    "cell phone",
+    "pen",
+    "wristwatch"
+]
 
-# Open laptop webcam
+# Set detection classes
+model.set_classes(selected_classes)
+
+# Open webcam
 cap = cv2.VideoCapture(0)
 
 if not cap.isOpened():
     print("Error: Could not access webcam.")
     raise SystemExit
 
-print("Real-Time Object Detection Started!")
+print("YOLO-World Object Detection Started!")
 print("Press 'q' to stop.")
 
 frame_count = 0
@@ -24,7 +36,6 @@ total_time = 0
 
 try:
     while True:
-        # Capture webcam frame
         success, frame = cap.read()
 
         if not success:
@@ -33,20 +44,24 @@ try:
 
         start_time = time.time()
 
-        # Detect selected objects
+        # Detect objects
         results = model.predict(
-            frame,
-            classes=selected_classes,
-            conf=0.4,
+            source=frame,
+            conf=0.10,
+            imgsz=960,
             verbose=False
         )
 
         # Draw bounding boxes and labels
         output_frame = results[0].plot()
 
-        # Calculate inference FPS
+        # Calculate FPS
         inference_time = time.time() - start_time
-        current_fps = 1 / inference_time
+
+        if inference_time > 0:
+            current_fps = 1 / inference_time
+        else:
+            current_fps = 0
 
         frame_count += 1
         total_time += inference_time
@@ -74,9 +89,9 @@ try:
         )
 
         # Display detection window
-        cv2.imshow("Real-Time Object Detection", output_frame)
+        cv2.imshow("YOLO-World Object Detection", output_frame)
 
-        # Exit when q is pressed
+        # Press q to exit
         if cv2.waitKey(1) & 0xFF == ord('q'):
             break
 
@@ -86,4 +101,8 @@ finally:
 
     if frame_count > 0:
         print("Total frames processed:", frame_count)
-        print("Average inference FPS:", round(frame_count / total_time, 2))
+        print(
+            "Average inference FPS:",
+            round(frame_count / total_time, 2)
+        )
+
